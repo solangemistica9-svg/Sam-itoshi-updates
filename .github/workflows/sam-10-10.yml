@@ -1,0 +1,27 @@
+name: Publicar Sam Itoshi 10.10
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sam-10-10.yml']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Conferir o APK assinado e publicar v10.10
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Sam_Itoshi_V10_10.apk
+          gh api "repos/$GH_REPO/git/blobs/1aaf1776ad7265f0e4d864fe36e83ca0af1ecc37" -H 'Accept: application/vnd.github.raw+json' > "$apk"
+          echo "e498a1d04a9914c8b9030f19921f864f1c03e48146a6d883e9acec64f52834e5  $apk" | sha256sum -c -
+          unzip -tq "$apk"
+          gh release create v10.10 "$apk" --target "$GITHUB_SHA" --title 'Sam Itoshi V10.10 — Oficial' --notes 'Abertura mais longa, mensagem opcional do Sae e novas transições. O Game Turbo fecha o painel ao iniciar sem HUD. Inclui três perfis do Brevent e novas leituras via Shizuku. Os scripts de ajuste precisam ser aplicados manualmente.'
+          mkdir verificar
+          gh release download v10.10 --pattern "$apk" --dir verificar
+          cmp "$apk" "verificar/$apk"
