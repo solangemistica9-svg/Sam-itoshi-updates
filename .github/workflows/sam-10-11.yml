@@ -1,0 +1,27 @@
+name: Publicar Sam Itoshi 10.11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sam-10-11.yml']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Conferir o APK assinado e publicar v10.11
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=Sam_Itoshi_V10_11.apk
+          gh api "repos/$GH_REPO/git/blobs/567cd695ce5f92b76d7f522f8b02088af72ef387" -H 'Accept: application/vnd.github.raw+json' > "$apk"
+          echo "8c108a6ab592d1f41da5652b60c63befdf998f57c32e11eeb5d8292e4daa3333  $apk" | sha256sum -c -
+          unzip -tq "$apk"
+          gh release create v10.11 "$apk" --target "$GITHUB_SHA" --title 'Sam Itoshi V10.11 — Oficial' --notes 'Nova aba VPN com atalho para os ajustes do Android e comparação de latência com e sem VPN. O teste mede a rota até a Cloudflare. O botão no fim da tela inicial abre as novidades.'
+          mkdir verificar
+          gh release download v10.11 --pattern "$apk" --dir verificar
+          cmp "$apk" "verificar/$apk"
